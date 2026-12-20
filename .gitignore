@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Generated datasets
+data/raw/
+data/processed/
+data/rejected/
+*.parquet
+
+# Logs
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# External simulator
+simulation/AMLSim/
+
+# Temporary files
+*.tmp
+# Review and merge into the existing .gitignore; do not replace blindly.
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.vscode/
+# Generated data, service files and logs
+/data/
+/simulation/AMLSim/
+/simulation/credit_system/outputs/
+/airflow/logs/
+/airflow/exports/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+# Dataiku original export contains Git history; review before publishing.
+/dataiku/*.zip
+# Keep selected CSV results in dataiku/Results and executed notebooks tracked.

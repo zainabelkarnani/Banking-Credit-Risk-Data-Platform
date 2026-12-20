@@ -1,0 +1,17 @@
+FROM python:3.7.17-bullseye
+
+WORKDIR /work
+
+ENV MPLBACKEND=Agg
+
+COPY AMLSim/requirements.txt /tmp/requirements.txt
+
+RUN sed '/^[[:space:]]*pygraphviz[[:space:]]*$/d' \
+    /tmp/requirements.txt > /tmp/requirements-runtime.txt
+
+RUN pip install --no-cache-dir \
+    -r /tmp/requirements-runtime.txt
+
+RUN pip check
+
+CMD ["bash"]

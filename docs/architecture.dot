@@ -1,0 +1,49 @@
+digraph Banking {
+ graph [rankdir=TB, bgcolor="#FFFFFF", pad="0.25", nodesep="0.36", ranksep="0.5", fontname="DejaVu Sans", labelloc=t, label="Banking Credit Risk Data Platform", fontsize=22, fontcolor="#14253c", splines=polyline];
+ node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", color="#bccddd", fillcolor="#f2f6fa", fontcolor="#14253c"];
+ edge [fontname="DejaVu Sans", fontsize=10, color="#506678", fontcolor="#40566a", arrowsize=0.75];
+ subgraph cluster_sources {
+ label="SYNTHETIC SOURCES"; color="#d5e0ea"; style=rounded; fontname="DejaVu Sans"; fontsize=12; fontcolor="#506678";
+ aml [label="AMLSim\nBanking transfers • USD"];
+ credit [label="Python credit generator\nApplications • loans • repayments • MAD"];
+ {rank=same; aml; credit;}
+ aml -> credit [label="customer/account IDs",constraint=false];
+ }
+ subgraph cluster_local {
+ label="LOCAL  |  DOCKER"; color="#aabfda"; style=rounded; fontsize=12; fontcolor="#506678";
+ raw [label="PostgreSQL 16 — Raw\n12 tables • COPY ingestion",fillcolor="#e8f0fc"];
+ dq [label="SQL source profiling\nKeys • relationships • business rules"];
+ etl [label="Python ETL\nValidation • type conversion\n145,532 loaded • 0 rejected",fillcolor="#e8f0fc"];
+ staging [label="PostgreSQL — Staging\n7 typed tables + audit",fillcolor="#e8f0fc"];
+ exports [label="CSV export + manifest\n7 files • run ID"];
+ airflow [label="Apache Airflow 3.4.1\n4 dependent tasks • 32.4 s",fillcolor="#e1f3ef",color="#91bdad"];
+ raw -> etl; raw -> dq [arrowhead=normal]; dq -> etl [label="quality gate context",style=dotted];
+ etl -> staging -> exports;
+ {rank=same; airflow; etl;}
+ airflow -> etl [label="orchestrates local ETL",color="#19856d",penwidth=2, constraint=false];
+ airflow -> exports [color="#19856d",style=dotted, label="reconcile + export"];
+ }
+ subgraph cluster_cloud {
+ label="DATABRICKS  |  PYSPARK + DELTA LAKE"; color="#d9c39d"; style=rounded; fontsize=12; fontcolor="#506678";
+ landing [label="Unity Catalog volume\nStaging CSV files"];
+ bronze [label="BRONZE\n7 source Delta tables",fillcolor="#f4e6d6"];
+ silver [label="SILVER\nTyped + validated tables",fillcolor="#e6edf2"];
+ gold [label="GOLD\n5 analytical marts",fillcolor="#fff0c4"];
+ landing -> bronze -> silver -> gold;
+ {rank=same; bronze; silver; gold;}
+ }
+ subgraph cluster_dss {
+ label="DATAIKU DSS  |  LOCAL ANALYTICS"; color="#a9cabb"; style=rounded; fontsize=12; fontcolor="#506678";
+ portfolio [label="Prepare loan portfolio\n397 loans • 24 columns",fillcolor="#e1f3ef"];
+ rules [label="8 quality rules\n8 passed"];
+ watch [label="Watchlist\n211 loans • DPD ≥ 30",fillcolor="#e1f3ef"];
+ summary [label="Risk summary\n12 groups",fillcolor="#e1f3ef"];
+ scenario [label="Dataiku scenario\nBuild → validate → outputs",fillcolor="#e1f3ef"];
+ portfolio -> watch; portfolio -> summary; portfolio -> rules;
+ scenario -> portfolio [style=dotted, color="#19856d"];
+ {rank=same; watch; summary; rules;}
+ }
+ aml -> raw; credit -> raw;
+ exports -> landing [label=" manual CSV upload ",style=dashed,penwidth=1.8,color="#b26725"];
+ gold -> portfolio [label=" manual Gold CSV transfer ",style=dashed,penwidth=1.8,color="#b26725"];
+}

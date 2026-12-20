@@ -1,0 +1,13 @@
+{
+  "run_id": "1cfd017e-8e92-5449-a45b-0defee1d3192",
+  "rows": {
+    "customers": 1446,
+    "accounts": 1446,
+    "account_mapping": 1446,
+    "transactions": 121457,
+    "credit_applications": 500,
+    "loans": 397,
+    "repayments": 18840
+  },
+  "total_rows": 145532
+}
